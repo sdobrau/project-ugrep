@@ -1,0 +1,43 @@
+name: Tests
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        emacs-version:
+          - "31.1"
+          - snapshot
+    steps:
+      - uses: actions/checkout@v6
+
+      - uses: purcell/setup-emacs@master
+        with:
+          version: ${{ matrix.emacs-version }}
+
+      - name: Build and install ugrep with ugrep-indexer
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y \
+            build-essential \
+            libpcre2-dev \
+            zlib1g-dev \
+            libbz2-dev \
+            liblzma-dev \
+            liblz4-dev \
+            libzstd-dev
+          git clone --depth 1 https://github.com/Genivia/ugrep.git /tmp/ugrep
+          cd /tmp/ugrep
+          ./configure
+          make -j"$(nproc)"
+          sudo make install
+
+      - name: Run ERT tests
+        run: |
+          emacs -Q --batch -L . \
+            -l project-ugrep-test.el -f ert-run-tests-batch-and-exit
