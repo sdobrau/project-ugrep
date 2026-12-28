@@ -82,6 +82,14 @@ When FORCE is non-nil, pass `-f' to reindex all files."
                       (list "."))))
     (mapconcat #'shell-quote-argument args " ")))
 
+(defun project-ugrep--index-sentinel (process _event)
+  "Report completion of an index PROCESS via `message'."
+  (when (memq (process-status process) '(exit signal))
+    (if (and (eq (process-status process) 'exit)
+             (zerop (process-exit-status process)))
+        (message "project-ugrep: ugrep-indexer finished")
+      (message "project-ugrep: ugrep-indexer failed"))))
+
 (defun project-ugrep--search (regexp root)
   "Search ROOT for REGEXP with ugrep and return a list of xrefs."
   (let* ((default-directory root)
@@ -125,7 +133,10 @@ prefix argument FORCE, reindex all files."
          (default-directory root)
          (cmd (project-ugrep--index-command force))
          (buf (get-buffer-create "*project-ugrep-index*")))
-    (async-shell-command cmd buf)))
+    (async-shell-command cmd buf)
+    (let ((proc (get-buffer-process buf)))
+      (when proc
+        (set-process-sentinel proc #'project-ugrep--index-sentinel)))))
 
 ;;;###autoload
 (defun project-ugrep-deindex ()
@@ -137,7 +148,10 @@ prefix argument FORCE, reindex all files."
                          (list project-ugrep-indexer-program "-d" ".")
                          " "))
          (buf (get-buffer-create "*project-ugrep-index*")))
-    (async-shell-command cmd buf)))
+    (async-shell-command cmd buf)
+    (let ((proc (get-buffer-process buf)))
+      (when proc
+        (set-process-sentinel proc #'project-ugrep--index-sentinel)))))
 
 (define-key project-prefix-map "u" #'project-ugrep)
 (define-key project-prefix-map "i" #'project-ugrep-index)
