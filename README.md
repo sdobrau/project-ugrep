@@ -7,7 +7,8 @@ The indexer stores hidden `._UG#_Store` files in project directories.
 
 ## Requirements
 
-- Emacs with `project` and `xref`
+- Emacs 31.1 or newer (uses `xref--parse-hits` and `xref--sort-hits`,
+  added in Emacs 31.1)
 - `ugrep`
 - `ugrep-indexer`
 
