@@ -1,0 +1,8 @@
+*.elc
+*~
+.#*
+#*#
+.agent-shell/
+__pycache__/
+*.pyc
+._UG#_Store
