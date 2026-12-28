@@ -96,6 +96,7 @@ When FORCE is non-nil, pass `-f' to reindex all files."
     (pcase-let ((`(,grep-re ,file-group ,line-group . ,_)
                  (car grep-regexp-alist)))
       (with-current-buffer buf
+        (setq default-directory root)
         (erase-buffer)
         (setq status (apply #'process-file project-ugrep-program
                             nil buf nil args))

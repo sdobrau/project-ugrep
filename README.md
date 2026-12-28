@@ -20,3 +20,10 @@ The indexer stores hidden `._UG#_Store` files in project directories.
 
 Search and indexer arguments are configurable via `project-ugrep-args` and
 `project-ugrep-indexer-args`.
+
+## Tests
+
+```sh
+emacs -Q --batch -L . \
+  -l project-ugrep-test.el -f ert-run-tests-batch-and-exit
+```
